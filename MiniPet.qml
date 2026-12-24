@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Commons as Commons
 
 // Mini Pet's world: a strip as wide as the bar, with the ground at groundY.
@@ -36,7 +35,7 @@ Item {
 
   readonly property bool bubbleShown: bubbleUntil > clock && bubbleText !== ""
 
-  readonly property bool motion: !Style.reduceMotion
+  readonly property bool motion: !Commons.Style.reduceMotion
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
@@ -98,11 +97,11 @@ Item {
   }
 
   function goTo(running) {
-    var lo = pit.margin, hi = Math.max(lo + 1, pit.width - pit.margin)
-    var span = hi - lo
-    var x = pit.posX
-    var minHop = running ? span * 0.35 : Math.min(span * 0.12, 160 * pit.u)
-    for (var i = 0; i < 8 && Math.abs(x - pit.posX) < minHop; i++) x = pit.rand(lo, hi)
+    let lo = pit.margin, hi = Math.max(lo + 1, pit.width - pit.margin)
+    let span = hi - lo
+    let x = pit.posX
+    let minHop = running ? span * 0.35 : Math.min(span * 0.12, 160 * pit.u)
+    for (let i = 0; i < 8 && Math.abs(x - pit.posX) < minHop; i++) x = pit.rand(lo, hi)
     pit.targetX = x
     pit.faceTowards(x)
     pit.setMode(running ? "run" : "walk", 999)
@@ -110,15 +109,15 @@ Item {
 
   function chooseNext() {
     if (!pit.motion) { pit.setMode("sit", 9999); return }
-    var afterMove = pit.mode === "walk" || pit.mode === "run"
-    var options = afterMove
+    let afterMove = pit.mode === "walk" || pit.mode === "run"
+    let options = afterMove
       ? [["sit", 30], ["groom", 15], ["stretch", 9], ["sleep", pit.sinceSleep > 90 ? 12 : 0], ["meow", 7], ["walk", 22], ["run", 5]]
       : [["walk", 58], ["run", 11], ["sit", 9], ["groom", 9], ["stretch", 6], ["sleep", pit.sinceSleep > 90 ? 6 : 0], ["meow", 4]]
-    var total = 0
-    for (var i = 0; i < options.length; i++) if (options[i][0] !== pit.mode || afterMove) total += options[i][1]
-    var r = Math.random() * total
-    var choice = "walk"
-    for (var j = 0; j < options.length; j++) {
+    let total = 0
+    for (let i = 0; i < options.length; i++) if (options[i][0] !== pit.mode || afterMove) total += options[i][1]
+    let r = Math.random() * total
+    let choice = "walk"
+    for (let j = 0; j < options.length; j++) {
       if (options[j][0] === pit.mode && !afterMove) continue
       r -= options[j][1]
       if (r <= 0) { choice = options[j][0]; break }
@@ -192,7 +191,7 @@ Item {
       pit.say(strings.t("clean.empty"), 3.2)
       pit.notify(strings.t("name"), strings.t("notify.empty"))
     } else {
-      var msg = strings.tn("clean.done", n).arg(Commons.I18n.formatNumber(n))
+      let msg = strings.tn("clean.done", n).arg(Commons.I18n.formatNumber(n))
       pit.say(msg, 3.4)
       pit.notify(strings.t("notify.done"), msg)
     }
@@ -235,17 +234,17 @@ Item {
 
     switch (m) {
     case "walk":
-    case "run":
-      var running = m === "run"
+    case "run": {
+      let running = m === "run"
       tg.run = running ? 1 : 0
       tg.tailUp = running ? 0 : 0.55
       tg.tailAmp = running ? 4 : 6
       tg.tailSpeed = running ? 1.2 : 0.7
       if (pit.previewPose === "") {
-        var dist = pit.targetX - pit.posX
-        var ready = c.sit < 0.12 && c.sleep < 0.05 && c.stretch < 0.12 && pit.turnP >= 1
-        var top = running ? pit.runSpeed : pit.walkSpeed
-        var decel = running ? 140 * pit.u : 26 * pit.u
+        let dist = pit.targetX - pit.posX
+        let ready = c.sit < 0.12 && c.sleep < 0.05 && c.stretch < 0.12 && pit.turnP >= 1
+        let top = running ? pit.runSpeed : pit.walkSpeed
+        let decel = running ? 140 * pit.u : 26 * pit.u
         desired = ready ? Math.sign(dist) * Math.min(top, Math.sqrt(2 * decel * Math.abs(dist))) : 0
         if (Math.abs(dist) < 0.6 * pit.u && Math.abs(pit.vel) < 4 * pit.u) {
           pit.vel = 0
@@ -253,6 +252,7 @@ Item {
         }
       }
       break
+    }
     case "sit":
     case "meow":
       tg.sit = 1
@@ -264,29 +264,31 @@ Item {
         tg.tailUp = 0.4
       }
       break
-    case "groom":
+    case "groom": {
       tg.sit = 1
-      var licking = pit.previewPose !== "" || (T > 0.7 && T < pit.modeDur - 0.6)
+      let licking = pit.previewPose !== "" || (T > 0.7 && T < pit.modeDur - 0.6)
       tg.groom = licking ? 1 : 0
       tg.lick = licking ? 1 : 0
       tg.headTilt = licking ? 0.05 + 0.06 * Math.sin(pit.clock * 2.3) : 0
       tg.tailAmp = 5
       tg.tailSpeed = 0.3
       break
+    }
     case "stretch":
       tg.stretch = (pit.previewPose !== "" || T < 2.3) ? 1 : 0
       tg.yawn = (pit.previewPose !== "" || (T > 0.8 && T < 1.9)) ? 1 : 0
       tg.tailAmp = 4
       tg.tailSpeed = 0.5
       break
-    case "sleep":
-      var lying = pit.previewPose !== "" || (T > 1.2 && T < pit.modeDur - 1.4)
+    case "sleep": {
+      let lying = pit.previewPose !== "" || (T > 1.2 && T < pit.modeDur - 1.4)
       tg.sit = lying ? 0 : 1
       tg.sleep = lying ? 1 : 0
       tg.tailAmp = lying ? 2 : 6
       tg.tailSpeed = 0.15
       if (lying) pit.sinceSleep = 0
       break
+    }
     case "wake":
       tg.sit = 1
       tg.yawn = T > 0.3 && T < 1.5 ? 1 : 0
@@ -330,7 +332,7 @@ Item {
                   headTilt: 4, yawn: 3.5, tailUp: 2.5, tailAmp: 2, tailSpeed: 2, blush: 3, lookX: 3,
                   pupil: 3, lick: 4 }
     var snap = pit.previewPose !== ""
-    for (var k in tg) {
+    for (let k in tg) {
       if (snap) c[k] = tg[k]
       else pit.approach(k, tg[k], rates[k], dt)
     }
@@ -518,7 +520,7 @@ Item {
       text: "z"
       visible: cat.sleep > 0.6
       color: pit.inkColor
-      font.family: Style.font.family
+      font.family: Commons.Style.font.family
       font.bold: true
       font.pixelSize: Math.round((6 + p * 5) * pit.u)
       x: pit.headWorldX + pit.faceScale * (3 + p * 9) * pit.u - width / 2
@@ -531,21 +533,21 @@ Item {
   Item {
     id: bubble
     readonly property bool shown: pit.showInlineBubble && pit.bubbleShown
-    readonly property real pad: Style.space(8)
+    readonly property real pad: Commons.Style.space(8)
     width: label.implicitWidth + pad * 2
-    height: label.implicitHeight + Style.space(6) * 2
+    height: label.implicitHeight + Commons.Style.space(6) * 2
     x: pit.clamp(pit.posX - width / 2, 4, Math.max(4, pit.width - width - 4))
-    y: pit.bubbleBelow ? pit.groundY + Style.space(9) : pit.groundY - 24 * pit.u - height - Style.space(9)
+    y: pit.bubbleBelow ? pit.groundY + Commons.Style.space(9) : pit.groundY - 24 * pit.u - height - Commons.Style.space(9)
     opacity: shown ? 1 : 0
     scale: shown ? 1 : 0.96
     transformOrigin: pit.bubbleBelow ? Item.Top : Item.Bottom
     visible: opacity > 0
-    Behavior on opacity { NumberAnimation { duration: bubble.shown ? Style.duration(180) : Style.duration(120); easing.type: Easing.OutCubic } }
-    Behavior on scale { NumberAnimation { duration: Style.duration(180); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut } }
+    Behavior on opacity { NumberAnimation { duration: bubble.shown ? Commons.Style.duration(180) : Commons.Style.duration(120); easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: Commons.Style.duration(180); easing.type: Easing.Bezier; easing.bezierCurve: Commons.Style.easeOut } }
 
     // The little point towards him.
     Rectangle {
-      width: Style.space(9)
+      width: Commons.Style.space(9)
       height: width
       rotation: 45
       color: box.color
@@ -557,15 +559,15 @@ Item {
     Rectangle {
       id: box
       anchors.fill: parent
-      radius: Math.min(height / 2, Style.space(10))
+      radius: Math.min(height / 2, Commons.Style.space(10))
       color: Commons.Color.popups.background
       border.color: Commons.Color.popups.border
       border.width: 1
     }
     // Covers the point's inner border so the bubble reads as one shape.
     Rectangle {
-      width: Style.space(9)
-      height: Style.space(5)
+      width: Commons.Style.space(9)
+      height: Commons.Style.space(5)
       color: box.color
       x: pit.clamp(pit.posX - bubble.x - width / 2, box.radius, bubble.width - box.radius - width)
       y: pit.bubbleBelow ? 1 : bubble.height - height - 1
@@ -576,8 +578,8 @@ Item {
       textFormat: Text.PlainText
       text: pit.bubbleText
       color: Commons.Color.popups.text
-      font.family: Style.font.family
-      font.pixelSize: Style.font.body
+      font.family: Commons.Style.font.family
+      font.pixelSize: Commons.Style.font.body
     }
   }
 

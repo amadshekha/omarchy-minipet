@@ -1,8 +1,7 @@
 import QtQuick
 import Quickshell
-import qs.Commons
 import qs.Commons as Commons
-import qs.Ui
+import qs.Ui as Ui
 
 // Mini Pet's bar widget. On a live bar he takes zero width in the bar layout
 // and mounts directly inside the bar's own PanelWindow (on top of the other
@@ -12,7 +11,7 @@ import qs.Ui
 // When he speaks, a click-through PopupWindow shows his speech bubble cleanly
 // just below (or above) the bar. When loaded standalone (e.g. `omarchy agent
 // look plugin`), he draws inline so every pose can be inspected.
-BarWidget {
+Ui.BarWidget {
   id: root
   moduleName: "amad.minipet"
 
@@ -39,7 +38,7 @@ BarWidget {
       ? root.bar.barForeground : root.bar.foreground)
     : Commons.Color.foreground
 
-  implicitWidth: liveBar ? (root.vertical ? root.barSize : 0) : Style.space(180)
+  implicitWidth: liveBar ? (root.vertical ? root.barSize : 0) : Commons.Style.space(180)
   implicitHeight: root.barSize
 
   // Inline preview (used by `omarchy agent look plugin`).
@@ -97,7 +96,7 @@ BarWidget {
         implicitWidth: Math.ceil(bubbleBox.implicitWidth)
         implicitHeight: Math.ceil(bubbleBox.implicitHeight + pointerSize)
 
-        readonly property int pointerSize: Style.space(6)
+        readonly property int pointerSize: Commons.Style.space(6)
         readonly property bool scaleReady: visible && root.hostWindow
           && Math.round(devicePixelRatio * 120) === Math.round(root.hostWindow.devicePixelRatio * 120)
         property bool revealed: false
@@ -121,17 +120,17 @@ BarWidget {
           onAnchoring: {
             if (!root.hostWindow) return
             if (root.vertical) {
-              var p = root.hostWindow.contentItem.mapFromItem(root, 0, root.height / 2)
+              let p = root.hostWindow.contentItem.mapFromItem(root, 0, root.height / 2)
               bubblePopup.anchor.rect.x = root.barPos === "right"
-                ? -bubblePopup.implicitWidth - Style.space(4)
-                : root.hostWindow.width + Style.space(4)
+                ? -bubblePopup.implicitWidth - Commons.Style.space(4)
+                : root.hostWindow.width + Commons.Style.space(4)
               bubblePopup.anchor.rect.y = Math.round(p.y - bubblePopup.implicitHeight / 2)
               return
             }
-            var px = Math.round(livePet.posX - bubblePopup.implicitWidth / 2)
-            var py = root.barOnBottom
-              ? -bubblePopup.implicitHeight - Style.space(4)
-              : root.hostWindow.height + Style.space(4)
+            let px = Math.round(livePet.posX - bubblePopup.implicitWidth / 2)
+            let py = root.barOnBottom
+              ? -bubblePopup.implicitHeight - Commons.Style.space(4)
+              : root.hostWindow.height + Commons.Style.space(4)
             bubblePopup.anchor.rect.x = px
             bubblePopup.anchor.rect.y = py
           }
@@ -142,12 +141,12 @@ BarWidget {
           opacity: bubblePopup.revealed ? 1 : 0
           scale: bubblePopup.revealed ? 1 : 0.96
           transformOrigin: root.barOnBottom ? Item.Bottom : Item.Top
-          Behavior on opacity { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
-          Behavior on scale { NumberAnimation { duration: Style.duration(160); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut } }
+          Behavior on opacity { NumberAnimation { duration: Commons.Style.duration(160); easing.type: Easing.OutCubic } }
+          Behavior on scale { NumberAnimation { duration: Commons.Style.duration(160); easing.type: Easing.Bezier; easing.bezierCurve: Commons.Style.easeOut } }
 
           // Little diamond pointer toward Mini Pet.
           Rectangle {
-            width: Style.space(8)
+            width: Commons.Style.space(8)
             height: width
             rotation: 45
             color: bubbleBox.color
@@ -161,10 +160,10 @@ BarWidget {
             id: bubbleBox
             width: implicitWidth
             height: implicitHeight
-            implicitWidth: bubbleLabel.implicitWidth + Style.space(16)
-            implicitHeight: bubbleLabel.implicitHeight + Style.space(10)
+            implicitWidth: bubbleLabel.implicitWidth + Commons.Style.space(16)
+            implicitHeight: bubbleLabel.implicitHeight + Commons.Style.space(10)
             y: root.barOnBottom ? 0 : bubblePopup.pointerSize
-            radius: Math.min(height / 2, Style.space(10))
+            radius: Math.min(height / 2, Commons.Style.space(10))
             color: Commons.Color.popups.background
             border.color: Commons.Color.popups.border
             border.width: 1
@@ -175,15 +174,15 @@ BarWidget {
               textFormat: Text.PlainText
               text: livePet.bubbleText
               color: Commons.Color.popups.text
-              font.family: Style.font.family
-              font.pixelSize: Style.font.body
+              font.family: Commons.Style.font.family
+              font.pixelSize: Commons.Style.font.body
             }
           }
 
           // Seam cover so pointer and pill merge cleanly.
           Rectangle {
-            width: Style.space(8)
-            height: Style.space(4)
+            width: Commons.Style.space(8)
+            height: Commons.Style.space(4)
             color: bubbleBox.color
             anchors.horizontalCenter: parent.horizontalCenter
             y: root.barOnBottom ? (bubbleBox.height - height - 1) : (bubblePopup.pointerSize + 1)
