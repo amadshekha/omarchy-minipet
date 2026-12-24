@@ -1,0 +1,20 @@
+{
+  "name": "Mini Pet",
+  "clean.start": "Mini Pet, Mini Pet is now cleaning the trash!",
+  "clean.busy": "Already on it!",
+  "clean.empty": "The trash was already spotless!",
+  "clean.done": { "one": "All clean! Took out %1 item.", "other": "All clean! Took out %1 items." },
+  "clean.failed": "Mrrp… the trash would not open.",
+  "notify.done": "Mini Pet emptied the trash",
+  "notify.empty": "Nothing to clean, the trash was empty",
+  "love.0": "Purr~ ♥",
+  "love.1": "Meow!",
+  "love.2": "Mrrp?",
+  "love.3": "Mini Pet loves you ♥",
+  "love.4": "Purrrrr…",
+  "wake": "Mrrp… you woke me up",
+  "meow.0": "Meow~",
+  "meow.1": "Mew!",
+  "meow.2": "Mrrrow?",
+  "meow.3": "Feed me? ♥"
+}
